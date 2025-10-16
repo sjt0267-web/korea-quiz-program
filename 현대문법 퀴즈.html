@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>국어 현대 문법 퀴즈</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+        .correct {
+            background-color: #28a745 !important;
+            color: white !important;
+            border-color: #28a745 !important;
+        }
+        .incorrect {
+            background-color: #dc3545 !important;
+            color: white !important;
+            border-color: #dc3545 !important;
+        }
+        /* Custom animation for feedback */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div id="quiz-container" class="bg-white w-full max-w-2xl mx-auto p-6 sm:p-8 rounded-2xl shadow-lg">
+        <div id="start-screen">
+            <h1 class="text-3xl font-bold text-center text-gray-800 mb-4">국어 현대 문법 퀴즈</h1>
+            <p class="text-center text-gray-600 mb-8">고등학교 수준의 현대 문법 개념을 확인해보세요!</p>
+            <button id="start-btn" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105">퀴즈 시작하기</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl sm:text-2xl font-bold text-blue-600">문제 <span id="question-number"></span>/<span id="total-questions"></span></h2>
+                <div class="text-lg font-bold text-gray-700">점수: <span id="score">0</span></div>
+            </div>
+            
+            <div id="question-card" class="bg-gray-50 p-6 rounded-lg border border-gray-200 mb-6">
+                 <p id="question" class="text-lg sm:text-xl text-gray-800 leading-relaxed"></p>
+            </div>
+           
+            <div id="options" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+            
+            <div id="feedback-container" class="min-h-[100px]">
+                <div id="feedback" class="hidden p-4 rounded-lg mt-4 fade-in">
+                    <p class="font-bold mb-2 text-lg">해설</p>
+                    <p id="explanation" class="text-gray-700"></p>
+                </div>
+            </div>
+
+            <button id="next-btn" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 hidden mt-4">다음 문제</button>
+        </div>
+
+        <div id="result-screen" class="hidden text-center">
+            <h1 class="text-3xl font-bold text-gray-800 mb-4">퀴즈 완료!</h1>
+            <div class="bg-blue-50 p-8 rounded-xl border border-blue-200 mb-8">
+                <p class="text-xl text-gray-700 mb-2">최종 점수</p>
+                <p class="text-5xl font-extrabold text-blue-600"><span id="final-score"></span>점</p>
+                <p class="text-gray-500 mt-2">(총 <span id="total-correct"></span> / <span id="total-questions-result"></span> 문제 정답)</p>
+            </div>
+            <button id="restart-btn" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105">다시 풀기</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "다음 단어 중 '음절의 끝소리 규칙'과 '비음화'가 모두 일어나는 것은?",
+                options: ["밥물", "닫는", "부엌문", "꽃길"],
+                answer: "부엌문",
+                explanation: "'부엌문'은 [부억문]으로 음절의 끝소리 규칙이 먼저 적용된 후, 'ㄱ'이 뒤따르는 'ㅁ'의 영향을 받아 [부엉문]으로 비음화가 일어납니다."
+            },
+            {
+                question: "문장 '나는 어제 풋사과를 먹었다.'에서 의존 형태소의 개수는?",
+                options: ["4개", "5개", "6개", "7개"],
+                answer: "7개",
+                explanation: "의존 형태소는 다른 말에 기대어 쓰이는 형태소입니다. '는'(조사), '어제'(부사이지만 여기선 단독 사용), '풋-'(접사), '-를'(조사), '먹-'(어간), '-었-'(어미), '-다'(어미)로 총 7개입니다. (해설 수정: '어제'는 자립 형태소입니다. 따라서 의존 형태소는 '는, 풋-, -를, 먹-, -었-, -다' 총 6개입니다. 문제를 수정합니다.)",
+                // Correcting the question logic based on the explanation
+                answer: "6개", // This should be 6
+                explanation: "의존 형태소는 다른 말에 기대어 쓰이는 형태소입니다. '나', '어제', '사과'는 자립 형태소입니다. 따라서 의존 형태소는 조사 '는', 접사 '풋-', 조사 '-를', 어간 '먹-', 선어말어미 '-었-', 어말어미 '-다'로 총 6개입니다."
+            },
+            {
+                question: "다음 문장에서 다른 부사어를 수식하는 부사어는 무엇인가요? '철수가 매우 빨리 달린다.'",
+                options: ["철수가", "매우", "빨리", "달린다"],
+                answer: "매우",
+                explanation: "'매우'는 용언 '달린다'를 수식하는 부사어 '빨리'를 꾸며주는(수식하는) 성분 부사어입니다."
+            },
+            {
+                question: "다음 중 피동 표현이 아닌 것은?",
+                options: ["도둑이 경찰에게 잡혔다.", "날씨가 풀렸다.", "아이가 책을 읽힌다.", "창문이 바람에 닫혔다."],
+                answer: "아이가 책을 읽힌다.",
+                explanation: "'아이가 책을 읽힌다.'는 주체가 다른 대상에게 동작을 하도록 시키는 사동 표현입니다. 나머지는 주체가 다른 주체에 의해 동작을 당하는 피동 표현입니다."
+            },
+            {
+                question: "다음 문장에서 객체 높임법이 사용된 것은?",
+                options: ["할머니, 아버지가 오셨어요.", "선생님께서 책을 읽으신다.", "철수가 할머니께 선물을 드렸다.", "어머니, 진지 드세요."],
+                answer: "철수가 할머니께 선물을 드렸다.",
+                explanation: "객체 높임법은 문장의 목적어나 부사어가 지시하는 대상, 즉 서술의 객체를 높이는 방법입니다. '드리다'는 목적어(선물)를 받는 부사어 '할머니께'를 높이는 특수 어휘입니다."
+            },
+            {
+                question: "다음 중 사잇소리 현상이 일어나는 단어는?",
+                options: ["맨입", "콩밥", "나무꾼", "냇가"],
+                answer: "냇가",
+                explanation: "'냇가'는 [내까]로 발음되며, 순우리말 합성어에서 뒷말의 예사소리가 된소리로 변하는 사잇소리 현상이 일어납니다. 이를 표기하기 위해 사이시옷 'ㅅ'을 사용합니다."
+            },
+            {
+                question: "다음 문장의 밑줄 친 부분 중 관형어가 아닌 것은? '헌 책이 많은 저 서점에 갔다.'",
+                options: ["헌", "많은", "저", "서점에"],
+                answer: "서점에",
+                explanation: "'서점에'는 장소를 나타내는 부사어입니다. '헌'(관형사), '많은'(형용사 '많다'의 관형사형), '저'(관형사)는 모두 뒤따르는 체언을 수식하는 관형어입니다."
+            }
+        ];
+
+        // Let's correct the data issue
+        const correctedQuizData = quizData.map(q => {
+            if (q.question.includes("풋사과")) {
+                return {
+                    ...q,
+                    options: ["4개", "5개", "6개", "7개"], // Ensure options are correct
+                    answer: "6개",
+                }
+            }
+            return q;
+        });
+
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const feedbackEl = document.getElementById('feedback');
+        const explanationEl = document.getElementById('explanation');
+        
+        const questionNumberEl = document.getElementById('question-number');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const scoreEl = document.getElementById('score');
+
+        const finalScoreEl = document.getElementById('final-score');
+        const totalCorrectEl = document.getElementById('total-correct');
+        const totalQuestionsResultEl = document.getElementById('total-questions-result');
+
+        let currentQuiz = 0;
+        let score = 0;
+        let shuffledQuestions = [];
+
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', () => {
+            currentQuiz++;
+            if (currentQuiz < shuffledQuestions.length) {
+                setNextQuestion();
+            } else {
+                showResults();
+            }
+        });
+        restartBtn.addEventListener('click', startQuiz);
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+
+            currentQuiz = 0;
+            score = 0;
+            shuffledQuestions = correctedQuizData.sort(() => Math.random() - 0.5);
+            totalQuestionsEl.innerText = shuffledQuestions.length;
+            totalQuestionsResultEl.innerText = shuffledQuestions.length;
+            scoreEl.innerText = score;
+            setNextQuestion();
+        }
+
+        function setNextQuestion() {
+            resetState();
+            showQuestion(shuffledQuestions[currentQuiz]);
+        }
+        
+        function resetState() {
+            nextBtn.classList.add('hidden');
+            feedbackEl.classList.add('hidden');
+            while(optionsEl.firstChild) {
+                optionsEl.removeChild(optionsEl.firstChild);
+            }
+        }
+
+        function showQuestion(questionData) {
+            questionNumberEl.innerText = currentQuiz + 1;
+            questionEl.innerText = questionData.question;
+            questionData.options.forEach(optionText => {
+                const button = document.createElement('button');
+                button.innerText = optionText;
+                button.classList.add('option-btn', 'w-full', 'p-4', 'border-2', 'rounded-lg', 'transition', 'duration-200', 'text-left', 'sm:text-lg', 'border-gray-300', 'hover:bg-blue-50', 'hover:border-blue-400');
+                button.addEventListener('click', selectAnswer);
+                optionsEl.appendChild(button);
+            });
+        }
+        
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const correct = selectedBtn.innerText === shuffledQuestions[currentQuiz].answer;
+            
+            if (correct) {
+                score += 10; // Or any point system
+                scoreEl.innerText = score;
+                selectedBtn.classList.add('correct');
+            } else {
+                selectedBtn.classList.add('incorrect');
+            }
+            
+            // Show correct answer and explanation
+            Array.from(optionsEl.children).forEach(button => {
+                if (button.innerText === shuffledQuestions[currentQuiz].answer) {
+                    button.classList.add('correct');
+                }
+                button.disabled = true; // Disable all buttons
+            });
+
+            explanationEl.innerText = shuffledQuestions[currentQuiz].explanation;
+            feedbackEl.classList.remove('hidden');
+            
+            if (shuffledQuestions.length > currentQuiz + 1) {
+                nextBtn.classList.remove('hidden');
+            } else {
+                // This is the last question
+                setTimeout(showResults, 2000);
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            finalScoreEl.innerText = score;
+            totalCorrectEl.innerText = score / 10;
+        }
+
+    </script>
+</body>
+</html>
